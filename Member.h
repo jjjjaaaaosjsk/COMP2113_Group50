@@ -14,6 +14,17 @@ private:
 
 public:
     Member();
+    Member(string id, string name);
+
+    string getMemberID() const;
+    string getName() const;
+
+    void setName(string name);
+
+    void borrowBook(string bookID);
+    void returnBook(string bookID);
+
+    bool hasBorrowedBooks() const;
 };
 
 #endif
