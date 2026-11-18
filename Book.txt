@@ -1,0 +1,5 @@
+1001|Data Structures and Algorithms in C++|Michael T. Goodrich|1|
+1002|Clean Code: A Handbook of Agile Software Craftsmanship|Robert C. Martin|0|M005
+1003|Introduction to the Theory of Computation|Michael Sipser|0|M012,M008,M003
+1004|Design Patterns: Elements of Reusable Object-Oriented Software|Erich Gamma|1|
+1005|The C++ Programming Language|Bjarne Stroustrup|0|
