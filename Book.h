@@ -2,7 +2,6 @@
 #define BOOK_H
 
 #include <string>
-#include <vector>
 
 using namespace std;
 
@@ -14,7 +13,6 @@ class Book{
     bool available;
   public:
     Book(int book_id, string book_title, string book_author);
-    int getId() const;
     int get_id() const;
     string get_title() const;
     string get_author() const;
