@@ -15,10 +15,11 @@ class Book{
   public:
     Book(int book_id, string book_title, string book_author);
     int getId() const;
-    string getTitle() const;
-    string getAuthor() const;
-    bool isAvailable() const;
-    void setAvailable(bool status);
+    int get_id() const;
+    string get_title() const;
+    string get_author() const;
+    bool is_available() const;
+    void set_available(bool status);
 };
 
 #endif
