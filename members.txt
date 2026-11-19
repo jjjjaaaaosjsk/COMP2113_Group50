@@ -1,1 +1,6 @@
- 
+M001|Alice Chan|1002,1003|
+M002|Ben Wong||
+M003|Chloe Lee|1005|
+M005|David Lam||
+M008|Ethan Ho||
+M012|Fiona Ng||
