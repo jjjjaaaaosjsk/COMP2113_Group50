@@ -8,23 +8,24 @@
 #include "BorrowReturn.h"
 using namespace std;
 
-//loadbooks()
+FileManager::FileManager(const string& bFile, const string& mFile)
+    : bookFile(bFile), memberFile(mFile) {}
 
-FileManager::FileManager(string bFile, string mfile )
-    : bookFile(bFile), memberFile(mfile){}
 
-vector<unique_ptr<Book>> FileManager::loadBooks(){
+/////////////
+// loadBooks()
+vector<unique_ptr<Book>> FileManager::loadBooks() const {
     vector<unique_ptr<Book>> loadedBooks;
     ifstream bookdatain(bookFile);
-    
+
     if (bookdatain.fail()) {
-        cerr << " Error in Book.txt opening !" << endl ;
+        cerr << "Error in " << bookFile << " opening!" << endl;
         return loadedBooks;
-        }
-    
+    }
+
     string book_txt_line;
     int lineNum = 0;
-    while (getline(bookdatain, book_txt_line)){
+    while (getline(bookdatain, book_txt_line)) {
         lineNum++;
         if (!book_txt_line.empty() && book_txt_line.back() == '\r') {
             book_txt_line.pop_back();
@@ -35,14 +36,14 @@ vector<unique_ptr<Book>> FileManager::loadBooks(){
         stringstream ss(book_txt_line);
         string bookid, title, author, available, queuestr;
 
-        if (!getline(ss, bookid,'|')||
-        !getline(ss, title,'|')||
-        !getline(ss, author,'|')||
-        !getline(ss, available,'|')){
-            cerr << "Error: skipping the incorrect data in line" << lineNum << '!' << endl;
+        if (!getline(ss, bookid, '|') ||
+            !getline(ss, title, '|') ||
+            !getline(ss, author, '|') ||
+            !getline(ss, available, '|')) {
+            cerr << "Error: skipping the incorrect data in line " << lineNum << "!" << endl;
             continue;
         }
-        getline(ss, queuestr,'|');
+        getline(ss, queuestr, '|');
 
         try {
             int id = stoi(bookid);
@@ -50,31 +51,31 @@ vector<unique_ptr<Book>> FileManager::loadBooks(){
             unique_ptr<Book> newBook(new Book(id, title, author));
             newBook->set_available(isAvailable);
 
-
             if (!queuestr.empty()) {
                 stringstream queueStream(queuestr);
                 string memberId;
                 while (getline(queueStream, memberId, ',')) {
                     if (!memberId.empty()) {
-                        // TODO: wait person1 or 3 to implement the addreservation function
-                        // newbook->addReservation(memberId);
-                    }  
+                        // TODO: wait person 1 or 3 to implement the addReservation function
+                        // newBook->addReservation(memberId);
+                    }
                 }
             }
             loadedBooks.push_back(move(newBook));
+        } catch (const exception& e) {
+            cerr << "Warning: Invalid book ID '" << bookid
+                 << "' (" << e.what() << "). Skipping line." << endl;
+            continue;
+        }
     }
-    catch (const exception& e) {
-        cerr << "Warning: Invalid book ID '" << bookid
-             << "' (" << e.what() << "). Skipping line." << endl;
-        continue;
-    }
-}
     bookdatain.close();
     return loadedBooks;
 }
-//saveBooks()
 
-void FileManager::saveBooks(const vector<unique_ptr<Book>>& books) {
+
+/////////////
+// saveBooks()
+void FileManager::saveBooks(const vector<unique_ptr<Book>>& books) const {
     ofstream bookdataout(bookFile);
 
     if (bookdataout.fail()) {
@@ -100,11 +101,9 @@ void FileManager::saveBooks(const vector<unique_ptr<Book>>& books) {
 
 
 
-////////
-
-
-//loadMembers()
-vector<unique_ptr<Member>> FileManager::loadMembers() {
+///////////////
+// loadMembers()
+vector<unique_ptr<Member>> FileManager::loadMembers() const {
     vector<unique_ptr<Member>> loadedMembers;
     ifstream memberdatain(memberFile);
 
@@ -156,11 +155,10 @@ vector<unique_ptr<Member>> FileManager::loadMembers() {
 
 
 
-////////
 
-//saveMembers()
-
-void FileManager::saveMembers(const vector<unique_ptr<Member>>& members) {
+///////////////
+// saveMembers() 
+void FileManager::saveMembers(const vector<unique_ptr<Member>>& members) const {
     ofstream memberdataout(memberFile);
 
     if (memberdataout.fail()) {
@@ -181,12 +179,10 @@ void FileManager::saveMembers(const vector<unique_ptr<Member>>& members) {
             }
             memberdataout << borrowed[i];
         }
-        memberdataout << "\n";
+        memberdataout << "|\n";
     }
 
     memberdataout.close();
 }
 
-
-
-////////
+/////////
