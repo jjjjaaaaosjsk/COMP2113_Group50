@@ -26,6 +26,10 @@ vector<unique_ptr<Book>> FileManager::loadBooks(){
     int lineNum = 0;
     while (getline(bookdatain, book_txt_line)){
         lineNum++;
+        if (!book_txt_line.empty() && book_txt_line.back() == '\r') {
+            book_txt_line.pop_back();
+        }
+
         if (book_txt_line.empty()) continue;
 
         stringstream ss(book_txt_line);
@@ -48,29 +52,51 @@ vector<unique_ptr<Book>> FileManager::loadBooks(){
 
 
             if (!queuestr.empty()) {
-                std::stringstream queueStream(queuestr);
-                std::string memberId;
-                while (std::getline(queueStream, memberId, ',')) {
+                stringstream queueStream(queuestr);
+                string memberId;
+                while (getline(queueStream, memberId, ',')) {
                     if (!memberId.empty()) {
                         // TODO: wait person1 or 3 to implement the addreservation function
                         // newbook->addReservation(memberId);
                     }  
                 }
             }
-            loadedBooks.push_back(std::move(newBook));
+            loadedBooks.push_back(move(newBook));
     }
     catch (const exception& e) {
         cerr << "Warning: Invalid book ID '" << bookid
              << "' (" << e.what() << "). Skipping line." << endl;
         continue;
     }
+}
     bookdatain.close();
     return loadedBooks;
 }
-}
 //saveBooks()
 
+void FileManager::saveBooks(const vector<unique_ptr<Book>>& books) {
+    ofstream bookdataout(bookFile);
 
+    if (bookdataout.fail()) {
+        cerr << "Error in " << bookFile << " opening for writing!" << endl;
+        return;
+    }
+
+    for (const auto& book : books) {
+        if (!book) continue;
+
+        bookdataout << book->get_id() << "|"
+                    << book->get_title() << "|"
+                    << book->get_author() << "|"
+                    << (book->is_available() ? "1" : "0") << "|";
+
+        // TODO: Wait for Person 1/3 to finalize reservation ownership.
+        // If reservations are stored inside Book, output comma-separated member IDs here.
+
+        bookdataout << "\n";
+    }
+    bookdataout.close();
+}
 
 
 
@@ -124,7 +150,7 @@ vector<unique_ptr<Member>> FileManager::loadMembers() {
 
         loadedMembers.push_back(move(newMember));
     }
-
+    memberdatain.close();
     return loadedMembers;
 }
 
@@ -134,7 +160,32 @@ vector<unique_ptr<Member>> FileManager::loadMembers() {
 
 //saveMembers()
 
+void FileManager::saveMembers(const vector<unique_ptr<Member>>& members) {
+    ofstream memberdataout(memberFile);
 
+    if (memberdataout.fail()) {
+        cerr << "Error in " << memberFile << " opening for writing!" << endl;
+        return;
+    }
+
+    for (const auto& member : members) {
+        if (!member) continue;
+
+        memberdataout << member->getMemberID() << "|"
+                      << member->getName() << "|";
+
+        const vector<string>& borrowed = member->getBorrowedBooks();
+        for (size_t i = 0; i < borrowed.size(); ++i) {
+            if (i > 0) {
+                memberdataout << ",";
+            }
+            memberdataout << borrowed[i];
+        }
+        memberdataout << "\n";
+    }
+
+    memberdataout.close();
+}
 
 
 
