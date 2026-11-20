@@ -13,6 +13,7 @@ private:
     vector<string> borrowedBooks;
 
 public:
+    const vector<string>& getBorrowedBooks() const;
     Member();
     Member(string id, string name);
 
