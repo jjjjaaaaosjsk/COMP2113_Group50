@@ -15,7 +15,7 @@ private:
     string memberFile;
 
 public:
-    FileManager(string bFile = "books.txt", string mFile = "members.txt");
+    FileManager(string bFile = "Books.txt", string mFile = "Members.txt");
 
 
     vector<unique_ptr<Book>> loadBooks();
