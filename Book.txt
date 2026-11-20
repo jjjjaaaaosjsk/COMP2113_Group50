@@ -3,3 +3,18 @@
 1003|Introduction to the Theory of Computation|Michael Sipser|0|M012,M008,M003
 1004|Design Patterns: Elements of Reusable Object-Oriented Software|Erich Gamma|1|
 1005|The C++ Programming Language|Bjarne Stroustrup|0|
+1006|Operating System Concepts|Abraham Silberschatz|1|
+1007|Computer Networking: A Top-Down Approach|James F. Kurose|0|M001
+1008|Introduction to Algorithms|Thomas H. Cormen|0|M004,M009
+1009|Effective Modern C++|Scott Meyers|1|
+1010|Computer Organization and Design|David A. Patterson|0|
+1011|Database System Concepts|Abraham Silberschatz|1|
+1012|Artificial Intelligence: A Modern Approach|Stuart Russell|0|M002,M010,M006,M014
+1013|Compilers: Principles, Techniques, and Tools|Alfred V. Aho|1|
+1014|The Pragmatic Programmer|Andrew Hunt|0|M011
+1015|Structure and Interpretation of Computer Programs|Harold Abelson|1|
+1016|Computer Systems: A Programmer's Perspective|Randal E. Bryant|0|M007,M003
+1017|Discrete Mathematics and Its Applications|Kenneth H. Rosen|1|
+1018|Modern Operating Systems|Andrew S. Tanenbaum|0|
+1019|Refactoring: Improving the Design of Existing Code|Martin Fowler|0|M015
+1020|C++ Primer|Stanley B. Lippman|1|
