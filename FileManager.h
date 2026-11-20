@@ -4,25 +4,24 @@
 #include <vector>
 #include <string>
 #include <memory>
-using namespace std;
 
 class Book;
 class Member;
 
 class FileManager {
 private:
-    string bookFile;
-    string memberFile;
+    std::string bookFile;
+    std::string memberFile;
 
 public:
-    FileManager(string bFile = "Books.txt", string mFile = "Members.txt");
+    FileManager(const std::string& bFile = "Books.txt",
+                const std::string& mFile = "Members.txt");
 
+    std::vector<std::unique_ptr<Book>> loadBooks() const;
+    std::vector<std::unique_ptr<Member>> loadMembers() const;
 
-    vector<unique_ptr<Book>> loadBooks();
-    vector<unique_ptr<Member>> loadMembers();
-
-    void saveBooks(const vector<unique_ptr<Book>>& books);
-    void saveMembers(const vector<unique_ptr<Member>>& members);
+    void saveBooks(const std::vector<std::unique_ptr<Book>>& books) const;
+    void saveMembers(const std::vector<std::unique_ptr<Member>>& members) const;
 };
 
 #endif
