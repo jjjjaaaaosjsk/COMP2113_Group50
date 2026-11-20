@@ -5,7 +5,10 @@
 #include "FileManager.h"
 #include "Book.h"
 #include "Member.h"
+#include "BorrowReturn.h"
 using namespace std;
+
+//loadbooks()
 
 FileManager::FileManager(string bFile, string mfile )
     : bookFile(bFile), memberFile(mfile){}
@@ -50,7 +53,7 @@ vector<unique_ptr<Book>> FileManager::loadBooks(){
                 while (std::getline(queueStream, memberId, ',')) {
                     if (!memberId.empty()) {
                         // TODO: wait person1 or 3 to implement the addreservation function
-                        // newbook->addReservation(memberID);
+                        // newbook->addReservation(memberId);
                     }  
                 }
             }
@@ -65,7 +68,6 @@ vector<unique_ptr<Book>> FileManager::loadBooks(){
     return loadedBooks;
 }
 }
-////////////// waiting to implement
 //saveBooks()
 
 
@@ -76,7 +78,55 @@ vector<unique_ptr<Book>> FileManager::loadBooks(){
 
 
 //loadMembers()
+vector<unique_ptr<Member>> FileManager::loadMembers() {
+    vector<unique_ptr<Member>> loadedMembers;
+    ifstream memberdatain(memberFile);
 
+    if (memberdatain.fail()) {
+        cerr << "Error in " << memberFile << " opening!" << endl;
+        return loadedMembers;
+    }
+
+    string member_txt_line;
+    int lineNum = 0;
+
+    while (getline(memberdatain, member_txt_line)) {
+        lineNum++;
+
+        if (!member_txt_line.empty() && member_txt_line.back() == '\r') {
+            member_txt_line.pop_back();
+        }
+        if (member_txt_line.empty()) continue;
+
+        stringstream ss(member_txt_line);
+        string memberId, name, borrowedStr;
+
+        if (!getline(ss, memberId, '|') ||
+            !getline(ss, name, '|') ||
+            memberId.empty() || name.empty()) {
+            cerr << "Warning: Skipping malformed member record on line " << lineNum << endl;
+            continue;
+        }
+
+        getline(ss, borrowedStr, '|');
+
+        unique_ptr<Member> newMember(new Member(memberId, name));
+
+        if (!borrowedStr.empty()) {
+            stringstream bookStream(borrowedStr);
+            string bookId;
+            while (getline(bookStream, bookId, ',')) {
+                if (!bookId.empty()) {
+                    newMember->borrowBook(bookId);
+                }
+            }
+        }
+
+        loadedMembers.push_back(move(newMember));
+    }
+
+    return loadedMembers;
+}
 
 
 
