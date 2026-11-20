@@ -2,6 +2,11 @@
 
 Member::Member() {}
 
+const vector<string>& Member::getBorrowedBooks() const
+{
+    return borrowedBooks;
+}
+
 Member::Member(string id, string name)
 {
     memberID = id;
