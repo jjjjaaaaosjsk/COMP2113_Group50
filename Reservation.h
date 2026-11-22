@@ -23,6 +23,8 @@ private:
     ReservationStatus status;
 
 public:
+    Reservation(Member* reservationMember, Book* reservationBook,
+            time_t resDate, time_t deadline, ReservationStatus resStatus);
     Reservation(Member* reservationMember, Book* reservationBook);
 
     Member* getMember() const;
@@ -42,6 +44,7 @@ private:
     std::vector<Reservation> reservations;
 
 public:
+    void addLoadedReservation(const Reservation& reservation);
     bool reserve(Member* member, Book* book);
     bool cancel(Member* member, Book* book);
 
