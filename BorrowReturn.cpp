@@ -1,104 +1,67 @@
 #include "BorrowReturn.h"
 
-Reservation::Reservation(Member* reservation_member, Book* reservation_book) {
-    // TODO: Store the member and book, set the reservation date, and activate it.
-}
+#include <string>
 
-bool Reservation::cancel() {
-    // TODO: Cancel this reservation if it is active.
-    return false;
-}
-
-bool Reservation::isActive() const {
-    // TODO: Return whether this reservation is active.
-    return false;
-}
-
-Member* Reservation::getMember() const {
-    // TODO: Return the associated member.
-    return nullptr;
-}
-
-Book* Reservation::getBook() const {
-    // TODO: Return the associated book.
-    return nullptr;
-}
-
-time_t Reservation::getReservationDate() const {
-    // TODO: Return the reservation date.
-    return 0;
+namespace {
+const time_t LOAN_DURATION_SECONDS = 14 * 24 * 60 * 60;
 }
 
 
-BorrowReturn_record::BorrowReturn_record(Member* record_member, Book* record_book) {
-    // TODO: Store the member and book and initialise all record fields.
-}
+BorrowReturn_record::BorrowReturn_record(Member* record_member, Book* record_book)
+    : member(record_member),
+      book(record_book),
+      borrow_date(0),
+      due_date(0),
+      return_date(0) {}
 
 bool BorrowReturn_record::borrow() {
-    // TODO: Implement borrowing.
-    return false;
+    if (member == nullptr || book == nullptr ||
+        (borrow_date != 0 && return_date == 0) || !book->is_available()) {
+        return false;
+    }
+
+    for (const std::string& borrowed_id : member->getBorrowedBooks()) {
+        if (borrowed_id == std::to_string(book->get_id())) {
+            return false;
+        }
+    }
+
+    borrow_date = std::time(nullptr);
+    due_date = borrow_date + LOAN_DURATION_SECONDS;
+    return_date = 0;
+    book->set_available(false);
+    member->borrowBook(std::to_string(book->get_id()));
+    return true;
 }
 
 bool BorrowReturn_record::return_book() {
-    // TODO: Implement returning.
-    return false;
-}
+    if (member == nullptr || book == nullptr || borrow_date == 0 || return_date != 0) {
+        return false;
+    }
 
-bool BorrowReturn_record::reserve() {
-    // TODO: Implement reservation creation.
-    return false;
-}
+    return_date = std::time(nullptr);
+    member->returnBook(std::to_string(book->get_id()));
+    book->set_available(true);
 
-bool BorrowReturn_record::cancel_reservation(Member* reservation_member) {
-    // TODO: Find and cancel the member's reservation.
-    return false;
-}
-
-bool BorrowReturn_record::isReservedBy(Member* reservation_member) const {
-    // TODO: Check whether reservation_member has an active reservation.
-    return false;
-}
-
-bool BorrowReturn_record::hasReservations() const {
-    // TODO: Check whether at least one active reservation exists.
-    return false;
-}
-
-Reservation* BorrowReturn_record::getNextReservation() {
-    // TODO: Return the first active reservation without removing it.
-    return nullptr;
-}
-
-void BorrowReturn_record::popNextReservation() {
-    // TODO: Remove the first active reservation.
-}
-
-bool BorrowReturn_record::isReturned() const {
-    // TODO: Return whether this borrow record has been returned.
-    return false;
+    return true;
 }
 
 time_t BorrowReturn_record::getBorrowDate() const {
-    // TODO: Return the borrow date.
-    return 0;
+    return borrow_date;
 }
 
 time_t BorrowReturn_record::getDueDate() const {
-    // TODO: Return the due date.
-    return 0;
+    return due_date;
 }
 
 time_t BorrowReturn_record::getReturnDate() const {
-    // TODO: Return the return date.
-    return 0;
+    return return_date;
 }
 
 Member* BorrowReturn_record::getMember() const {
-    // TODO: Return the associated member.
-    return nullptr;
+    return member;
 }
 
 Book* BorrowReturn_record::getBook() const {
-    // TODO: Return the associated book.
-    return nullptr;
+    return book;
 }
