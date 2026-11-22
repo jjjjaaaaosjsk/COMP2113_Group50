@@ -11,6 +11,18 @@ Reservation::Reservation(Member* reservationMember, Book* reservationBook)
       pickupDeadline(0),
       status(ReservationStatus::WAITING) {}
 
+Reservation::Reservation(Member* reservationMember, Book* reservationBook,
+                         time_t resDate, time_t deadline, ReservationStatus resStatus)
+    : member(reservationMember),
+      book(reservationBook),
+      reservationDate(resDate),
+      pickupDeadline(deadline),
+      status(resStatus) {}
+
+void ReservationManager::addLoadedReservation(const Reservation& reservation) {
+    reservations.push_back(reservation);
+}
+
 Member* Reservation::getMember() const {
     return member;
 }
@@ -85,7 +97,9 @@ bool ReservationManager::cancel(Member* member, Book* book) {
     for (Reservation& reservation : reservations) {
         if (reservation.getMember() == member &&
             reservation.getBook() == book) {
-            return reservation.cancel();
+            if (reservation.cancel()) {
+                return true;
+            }
         }
     }
 
