@@ -111,6 +111,13 @@ bool Library::removeBook(int id) {
                     return false;
                 }
             }
+            for (std::size_t i = 0; i < borrowRecords.size(); ++i) {
+                if (borrowRecords[i].getBook() == it->get()) {
+                    std::cout << "Error: Cannot remove book ID " << id
+                              << " because it is referenced by a borrowing record.\n";
+                    return false;
+                }
+            }
             books.erase(it);
             std::cout << "Book ID " << id << " removed successfully.\n";
             return true;
@@ -204,6 +211,13 @@ bool Library::removeMember(const std::string& id) {
                 if (resList[i].getMember() == it->get()) {
                     std::cout << "Error: Cannot remove member \"" << id
                               << "\" because they are referenced by a reservation record.\n";
+                    return false;
+                }
+            }
+            for (std::size_t i = 0; i < borrowRecords.size(); ++i) {
+                if (borrowRecords[i].getMember() == it->get()) {
+                    std::cout << "Error: Cannot remove member \"" << id
+                              << "\" because they are referenced by a borrowing record.\n";
                     return false;
                 }
             }
