@@ -2,6 +2,8 @@
 #include <fstream>
 #include <string>
 #include <sstream>
+#include <ctime>
+#include <utility>
 #include "FileManager.h"
 #include "Book.h"
 #include "Member.h"
@@ -12,6 +14,89 @@ namespace {
 void stripCR(string& line) {
     if (!line.empty() && line.back() == '\r') {
         line.pop_back();
+    }
+}
+
+
+bool isBlank(const string& str) {
+    return str.find_first_not_of(" \t\r\n") == string::npos;
+}
+
+string escapeField(const string& input) {
+    string escaped;
+    escaped.reserve(input.size());
+    for (char c : input) {
+        if (c == '\\' || c == '|') {
+            escaped.push_back('\\');
+            escaped.push_back(c);
+        } else if (c == '\n' || c == '\r') {
+            escaped.push_back(' ');
+        } else {
+            escaped.push_back(c);
+        }
+    }
+    return escaped;
+}
+
+vector<string> splitEscapedLine(const string& line, char delimiter = '|') {
+    vector<string> fields;
+    string current;
+    bool escaping = false;
+
+    for (char c : line) {
+        if (escaping) {
+            current.push_back(c);
+            escaping = false;
+        } else if (c == '\\') {
+            escaping = true;
+        } else if (c == delimiter) {
+            fields.push_back(current);
+            current.clear();
+        } else {
+            current.push_back(c);
+        }
+    }
+
+    if (escaping) {
+        current.push_back('\\');
+    }
+    if (!current.empty()) {
+        fields.push_back(current);
+    }
+    return fields;
+}
+
+bool parseIntStrict(const string& str, int& out) {
+    if (isBlank(str)) {
+        return false;
+    }
+    try {
+        size_t pos = 0;
+        int val = stoi(str, &pos);
+        if (pos != str.size()) {
+            return false;
+        }
+        out = val;
+        return true;
+    } catch (...) {
+        return false;
+    }
+}
+
+bool parseTimeStrict(const string& str, time_t& out) {
+    if (isBlank(str)) {
+        return false;
+    }
+    try {
+        size_t pos = 0;
+        long long val = stoll(str, &pos);
+        if (pos != str.size()) {
+            return false;
+        }
+        out = static_cast<time_t>(val);
+        return true;
+    } catch (...) {
+        return false;
     }
 }
 
@@ -32,13 +117,15 @@ Member* findMemberById(const vector<unique_ptr<Member>>& members, const string& 
     }
     return nullptr;
 }
-}
+} // namespace
 
 FileManager::FileManager(const string& bFile, const string& mFile, const string& rFile)
     : bookFile(bFile), memberFile(mFile), reservationFile(rFile) {}
 
 /////////////
 // loadBooks()
+// Format: BookID|Title|Author|Available|
+// (Reservations are persisted independently in Reservations.txt)
 vector<unique_ptr<Book>> FileManager::loadBooks() const {
     vector<unique_ptr<Book>> loadedBooks;
     ifstream bookdatain(bookFile);
@@ -55,28 +142,35 @@ vector<unique_ptr<Book>> FileManager::loadBooks() const {
         stripCR(book_txt_line);
         if (book_txt_line.empty()) continue;
 
-        stringstream ss(book_txt_line);
-        string bookid, title, author, available;
-
-        if (!getline(ss, bookid, '|') ||
-            !getline(ss, title, '|') ||
-            !getline(ss, author, '|') ||
-            !getline(ss, available, '|')) {
-            cerr << "Error: skipping the incorrect data in line " << lineNum << "!" << endl;
+        vector<string> fields = splitEscapedLine(book_txt_line, '|');
+        if (fields.size() < 4 || isBlank(fields[1]) || isBlank(fields[2])) {
+            cerr << "Warning: Skipping malformed book record on line " << lineNum << "." << endl;
             continue;
         }
 
-        try {
-            int id = stoi(bookid);
-            bool isAvailable = (available == "1");
-            unique_ptr<Book> newBook(new Book(id, title, author));
-            newBook->set_available(isAvailable);
-            loadedBooks.push_back(move(newBook));
-        } catch (const exception& e) {
-            cerr << "Warning: Invalid book ID '" << bookid
-                 << "' (" << e.what() << "). Skipping line." << endl;
+        int id = 0;
+        if (!parseIntStrict(fields[0], id) || id <= 0) {
+            cerr << "Warning: Invalid book ID '" << fields[0]
+                 << "' on line " << lineNum << ". Skipping." << endl;
             continue;
         }
+
+        if (fields[3] != "0" && fields[3] != "1") {
+            cerr << "Warning: Invalid availability flag '" << fields[3]
+                 << "' on line " << lineNum << ". Skipping." << endl;
+            continue;
+        }
+
+        if (findBookById(loadedBooks, id) != nullptr) {
+            cerr << "Warning: Duplicate book ID " << id
+                 << " on line " << lineNum << ". Skipping." << endl;
+            continue;
+        }
+
+        bool isAvailable = (fields[3] == "1");
+        unique_ptr<Book> newBook(new Book(id, fields[1], fields[2]));
+        newBook->set_available(isAvailable);
+        loadedBooks.push_back(move(newBook));
     }
     return loadedBooks;
 }
@@ -95,14 +189,15 @@ void FileManager::saveBooks(const vector<unique_ptr<Book>>& books) const {
         if (!book) continue;
 
         bookdataout << book->get_id() << "|"
-                    << book->get_title() << "|"
-                    << book->get_author() << "|"
+                    << escapeField(book->get_title()) << "|"
+                    << escapeField(book->get_author()) << "|"
                     << (book->is_available() ? "1" : "0") << "|\n";
     }
 }
 
 ///////////////
 // loadMembers()
+// Format: MemberID|Name|BookID1,BookID2,...|
 vector<unique_ptr<Member>> FileManager::loadMembers() const {
     vector<unique_ptr<Member>> loadedMembers;
     ifstream memberdatain(memberFile);
@@ -120,17 +215,21 @@ vector<unique_ptr<Member>> FileManager::loadMembers() const {
         stripCR(member_txt_line);
         if (member_txt_line.empty()) continue;
 
-        stringstream ss(member_txt_line);
-        string memberId, name, borrowedStr;
-
-        if (!getline(ss, memberId, '|') ||
-            !getline(ss, name, '|') ||
-            memberId.empty() || name.empty()) {
-            cerr << "Warning: Skipping malformed member record on line " << lineNum << endl;
+        vector<string> fields = splitEscapedLine(member_txt_line, '|');
+        if (fields.size() < 2 || isBlank(fields[0]) || isBlank(fields[1])) {
+            cerr << "Warning: Skipping malformed member record on line " << lineNum << "." << endl;
             continue;
         }
 
-        getline(ss, borrowedStr, '|');
+        const string& memberId = fields[0];
+        const string& name = fields[1];
+        string borrowedStr = (fields.size() >= 3) ? fields[2] : "";
+
+        if (findMemberById(loadedMembers, memberId) != nullptr) {
+            cerr << "Warning: Duplicate member ID '" << memberId
+                 << "' on line " << lineNum << ". Skipping." << endl;
+            continue;
+        }
 
         unique_ptr<Member> newMember(new Member(memberId, name));
 
@@ -138,7 +237,7 @@ vector<unique_ptr<Member>> FileManager::loadMembers() const {
             stringstream bookStream(borrowedStr);
             string bookId;
             while (getline(bookStream, bookId, ',')) {
-                if (!bookId.empty()) {
+                if (!isBlank(bookId)) {
                     newMember->borrowBook(bookId);
                 }
             }
@@ -162,15 +261,15 @@ void FileManager::saveMembers(const vector<unique_ptr<Member>>& members) const {
     for (const auto& member : members) {
         if (!member) continue;
 
-        memberdataout << member->getMemberID() << "|"
-                      << member->getName() << "|";
+        memberdataout << escapeField(member->getMemberID()) << "|"
+                      << escapeField(member->getName()) << "|";
 
         const vector<string>& borrowed = member->getBorrowedBooks();
         for (size_t i = 0; i < borrowed.size(); ++i) {
             if (i > 0) {
                 memberdataout << ",";
             }
-            memberdataout << borrowed[i];
+            memberdataout << escapeField(borrowed[i]);
         }
         memberdataout << "|\n";
     }
@@ -178,6 +277,7 @@ void FileManager::saveMembers(const vector<unique_ptr<Member>>& members) const {
 
 /////////////////////
 // loadReservations()
+// Format: MemberID|BookID|ReservationDate|PickupDeadline|Status|
 void FileManager::loadReservations(ReservationManager& reservationManager,
                                    const vector<unique_ptr<Book>>& books,
                                    const vector<unique_ptr<Member>>& members) const {
@@ -196,48 +296,44 @@ void FileManager::loadReservations(ReservationManager& reservationManager,
         stripCR(res_txt_line);
         if (res_txt_line.empty()) continue;
 
-        stringstream ss(res_txt_line);
-        string memberId, bookIdStr, resDateStr, deadlineStr, statusStr;
-
-        if (!getline(ss, memberId, '|') ||
-            !getline(ss, bookIdStr, '|') ||
-            !getline(ss, resDateStr, '|') ||
-            !getline(ss, deadlineStr, '|') ||
-            !getline(ss, statusStr, '|')) {
-            cerr << "Warning: Skipping malformed reservation record on line " << lineNum << endl;
+        vector<string> fields = splitEscapedLine(res_txt_line, '|');
+        if (fields.size() < 5 || isBlank(fields[0])) {
+            cerr << "Warning: Skipping malformed reservation record on line " << lineNum << "." << endl;
             continue;
         }
 
-        try {
-            int bookId = stoi(bookIdStr);
-            time_t resDate = static_cast<time_t>(stoll(resDateStr));
-            time_t deadline = static_cast<time_t>(stoll(deadlineStr));
-            int statusInt = stoi(statusStr);
+        int bookId = 0;
+        time_t resDate = 0;
+        time_t deadline = 0;
+        int statusInt = -1;
 
-            if (statusInt < static_cast<int>(ReservationStatus::WAITING) ||
-                statusInt > static_cast<int>(ReservationStatus::EXPIRED)) {
-                cerr << "Warning: Invalid reservation status on line " << lineNum << endl;
-                continue;
-            }
-
-            Member* memberPtr = findMemberById(members, memberId);
-            Book* bookPtr = findBookById(books, bookId);
-            if (!memberPtr || !bookPtr) {
-                cerr << "Warning: Orphaned reservation on line " << lineNum
-                     << " (member or book not found). Skipping." << endl;
-                continue;
-            }
-
-            ReservationStatus status = static_cast<ReservationStatus>(statusInt);
-
-            reservationManager.addLoadedReservation(
-                Reservation(memberPtr, bookPtr, resDate, deadline, status)
-            );
-        } catch (const exception& e) {
-            cerr << "Warning: Invalid reservation data on line " << lineNum
-                 << " (" << e.what() << "). Skipping." << endl;
+        if (!parseIntStrict(fields[1], bookId) ||
+            !parseTimeStrict(fields[2], resDate) ||
+            !parseTimeStrict(fields[3], deadline) ||
+            !parseIntStrict(fields[4], statusInt) ||
+            resDate < 0 || deadline < 0) {
+            cerr << "Warning: Invalid reservation numeric data on line " << lineNum << ". Skipping." << endl;
             continue;
         }
+
+        if (statusInt < static_cast<int>(ReservationStatus::WAITING) ||
+            statusInt > static_cast<int>(ReservationStatus::EXPIRED)) {
+            cerr << "Warning: Invalid reservation status on line " << lineNum << ". Skipping." << endl;
+            continue;
+        }
+
+        Member* memberPtr = findMemberById(members, fields[0]);
+        Book* bookPtr = findBookById(books, bookId);
+        if (!memberPtr || !bookPtr) {
+            cerr << "Warning: Orphaned reservation on line " << lineNum
+                 << " (member or book not found). Skipping." << endl;
+            continue;
+        }
+
+        ReservationStatus status = static_cast<ReservationStatus>(statusInt);
+        reservationManager.addLoadedReservation(
+            Reservation(memberPtr, bookPtr, resDate, deadline, status)
+        );
     }
 
     reservationManager.expireReservations();
@@ -256,7 +352,7 @@ void FileManager::saveReservations(const ReservationManager& reservationManager)
     for (const Reservation& res : reservationManager.getReservations()) {
         if (!res.getMember() || !res.getBook()) continue;
 
-        resdataout << res.getMember()->getMemberID() << "|"
+        resdataout << escapeField(res.getMember()->getMemberID()) << "|"
                    << res.getBook()->get_id() << "|"
                    << res.getReservationDate() << "|"
                    << res.getPickupDeadline() << "|"
