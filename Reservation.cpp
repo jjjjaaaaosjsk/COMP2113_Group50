@@ -97,7 +97,22 @@ bool ReservationManager::cancel(Member* member, Book* book) {
     for (Reservation& reservation : reservations) {
         if (reservation.getMember() == member &&
             reservation.getBook() == book) {
+            bool wasReady = reservation.getStatus() == ReservationStatus::READY_FOR_PICKUP;
             if (reservation.cancel()) {
+                if (wasReady) {
+                    expireReservations();
+
+                    for (Reservation& waitingReservation : reservations) {
+                        if (waitingReservation.getBook() == book &&
+                            waitingReservation.getStatus() == ReservationStatus::WAITING) {
+                            waitingReservation.markReady();
+                            book->set_available(false);
+                            return true;
+                        }
+                    }
+
+                    book->set_available(true);
+                }
                 return true;
             }
         }
