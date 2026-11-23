@@ -87,6 +87,17 @@ void Library::saveAllData() const {
 // ==================== Book Management ====================
 
 bool Library::addBook(int id, const std::string& title, const std::string& author) {
+    if (id <= 0) {
+        std::cout << "Error: Book ID must be a positive integer.\n";
+        return false;
+    }
+    if (title.find_first_not_of(" \t\r\n") == std::string::npos ||
+        author.find_first_not_of(" \t\r\n") == std::string::npos ||
+        title.find('|') != std::string::npos ||
+        author.find('|') != std::string::npos) {
+        std::cout << "Error: Book title and author cannot be empty or contain '|'.\n";
+        return false;
+    }
     if (findBookById(id) != nullptr) {
         std::cout << "Error: Book with ID " << id << " already exists.\n";
         return false;
