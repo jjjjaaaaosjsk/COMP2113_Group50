@@ -151,7 +151,13 @@ bool ReservationManager::collect(Member* member, Book* book) {
         if (reservation.getMember() == member &&
             reservation.getBook() == book) {
             if (reservation.collect()) {
-                book->set_available(true);
+                BorrowReturn_record record(member, book);
+                if (!record.borrow()) {
+                    reservation.markReady();
+                    return false;
+                }
+
+                borrowRecords.push_back(record);
                 return true;
             }
         }
@@ -188,4 +194,8 @@ bool ReservationManager::hasReservation(Member* member, Book* book) const {
 
 const std::vector<Reservation>& ReservationManager::getReservations() const {
     return reservations;
+}
+
+const std::vector<BorrowReturn_record>& ReservationManager::getBorrowRecords() const {
+    return borrowRecords;
 }
