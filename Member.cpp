@@ -35,7 +35,7 @@ void Member::borrowBook(string bookID)
 
 void Member::returnBook(string bookID)
 {
-    for (int i = 0; i < borrowedBooks.size(); i++)
+    for (std::size_t i = 0; i < borrowedBooks.size(); i++)
     {
         if (borrowedBooks[i] == bookID)
         {
