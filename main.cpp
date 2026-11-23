@@ -45,6 +45,9 @@ std::string getNonEmptyLine(const std::string& prompt) {
 std::string getValidMemberID(const std::string& prompt) {
     while (true) {
         std::string id = getNonEmptyLine(prompt);
+        if (id == "0") {
+            return ""; // 代表用家選擇取消
+        }
         bool valid = (id.length() >= 2 && id[0] == 'M');
         for (std::size_t i = 1; i < id.length() && valid; ++i) {
             if (!std::isdigit(static_cast<unsigned char>(id[i]))) {
@@ -54,9 +57,10 @@ std::string getValidMemberID(const std::string& prompt) {
         if (valid) {
             return id;
         }
-        std::cout << "Invalid Member ID format. Please use 'M' followed by numbers (e.g., M001).\n";
+        std::cout << "Invalid Member ID format. Please use 'M' followed by numbers (e.g., M001), or '0' to cancel.\n";
     }
 }
+
 // ==================== Submenus ====================
 
 void bookMenu(Library& library) {
@@ -74,14 +78,30 @@ void bookMenu(Library& library) {
 
         switch (choice) {
             case 1: {
-                int id = getValidInt("Enter Book ID (integer): ");
-                std::string title = getNonEmptyLine("Enter Book Title: ");
-                std::string author = getNonEmptyLine("Enter Book Author: ");
+                int id = getValidInt("Enter Book ID (integer or '0' to cancel): ");
+                if (id == 0) {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
+                std::string title = getNonEmptyLine("Enter Book Title (or '0' to cancel): ");
+                if (title == "0") {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
+                std::string author = getNonEmptyLine("Enter Book Author (or '0' to cancel): ");
+                if (author == "0") {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }                
                 library.addBook(id, title, author);
                 break;
             }
             case 2: {
-                int id = getValidInt("Enter Book ID to remove: ");
+                int id = getValidInt("Enter Book ID to remove (or '0' to cancel): ");
+                if (id == 0) {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
                 library.removeBook(id);
                 break;
             }
@@ -119,19 +139,39 @@ void memberMenu(Library& library) {
 
         switch (choice) {
             case 1: {
-                std::string id = getValidMemberID("Enter Member ID (e.g., M001): ");
-                std::string name = getNonEmptyLine("Enter Member Name: ");
+                std::string id = getValidMemberID("Enter Member ID (e.g., M001, or '0' to cancel): ");
+                if (id.empty()) {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
+                std::string name = getNonEmptyLine("Enter Member Name (or '0' to cancel): ");
+                if (name == "0") {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
                 library.addMember(id, name);
                 break;
             }
             case 2: {
-                std::string id = getNonEmptyLine("Enter Member ID to remove: ");
+                std::string id = getNonEmptyLine("Enter Member ID to remove (or '0' to cancel): ");
+                if (id == "0") {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
                 library.removeMember(id);
                 break;
             }
             case 3: {
-                std::string id = getNonEmptyLine("Enter Member ID: ");
-                std::string newName = getNonEmptyLine("Enter New Name: ");
+                std::string id = getNonEmptyLine("Enter Member ID (or '0' to cancel):");
+                if (id == "0") {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
+                std::string newName = getNonEmptyLine("Enter New Name (or '0' to cancel): ");
+                if (newName == "0") {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
                 library.updateMemberName(id, newName);
                 break;
             }
@@ -164,14 +204,30 @@ void borrowReturnMenu(Library& library) {
 
         switch (choice) {
             case 1: {
-                std::string memberId = getNonEmptyLine("Enter Member ID: ");
-                int bookId = getValidInt("Enter Book ID: ");
+                std::string memberId = getNonEmptyLine("Enter Member ID (or '0' to cancel): ");
+                if (memberId == "0") {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
+                int bookId = getValidInt("Enter Book ID (or '0' to cancel): ");
+                if (bookId == 0) {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
                 library.borrowBook(memberId, bookId);
                 break;
             }
             case 2: {
-                std::string memberId = getNonEmptyLine("Enter Member ID: ");
-                int bookId = getValidInt("Enter Book ID: ");
+                std::string memberId = getNonEmptyLine("Enter Member ID (or '0' to cancel): ");
+                if (memberId == "0") {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
+                int bookId = getValidInt("Enter Book ID (or '0' to cancel): ");
+                if (bookId == 0) {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
                 library.returnBook(memberId, bookId);
                 break;
             }
@@ -201,20 +257,44 @@ void reservationMenu(Library& library) {
 
         switch (choice) {
             case 1: {
-                std::string memberId = getNonEmptyLine("Enter Member ID: ");
-                int bookId = getValidInt("Enter Book ID: ");
+                std::string memberId = getNonEmptyLine("Enter Member ID (or '0' to cancel): ");
+                if (memberId == "0") {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
+                int bookId = getValidInt("Enter Book ID (or '0' to cancel): ");
+                if (bookId == 0) {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
                 library.reserveBook(memberId, bookId);
                 break;
             }
             case 2: {
-                std::string memberId = getNonEmptyLine("Enter Member ID: ");
-                int bookId = getValidInt("Enter Book ID: ");
+                std::string memberId = getNonEmptyLine("Enter Member ID (or '0' to cancel): ");
+                if (memberId == "0") {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
+                int bookId = getValidInt("Enter Book ID (or '0' to cancel): ");
+                if (bookId == 0) {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
                 library.cancelReservation(memberId, bookId);
                 break;
             }
             case 3: {
-                std::string memberId = getNonEmptyLine("Enter Member ID: ");
-                int bookId = getValidInt("Enter Book ID: ");
+                std::string memberId = getNonEmptyLine("Enter Member ID (or '0' to cancel): ");
+                if (memberId == "0") {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
+                int bookId = getValidInt("Enter Book ID (or '0' to cancel): ");
+                if (bookId == 0) {
+                    std::cout << "Operation cancelled.\n";
+                    break;
+                }
                 library.collectReservation(memberId, bookId);
                 break;
             }
