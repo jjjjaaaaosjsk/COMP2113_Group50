@@ -224,14 +224,6 @@ bool Library::removeMember(const std::string& id) {
                           << "\" because they still have borrowed books.\n";
                 return false;
             }
-            const std::vector<Reservation>& resList = reservationManager.getReservations();
-            for (std::size_t i = 0; i < resList.size(); ++i) {
-                if (resList[i].getMember() == it->get()) {
-                    std::cout << "Error: Cannot remove member \"" << id
-                              << "\" because they are referenced by a reservation record.\n";
-                    return false;
-                }
-            }
             for (std::size_t i = 0; i < borrowRecords.size(); ++i) {
                 if (borrowRecords[i].getMember() == it->get()) {
                     std::cout << "Error: Cannot remove member \"" << id
@@ -239,8 +231,10 @@ bool Library::removeMember(const std::string& id) {
                     return false;
                 }
             }
+            reservationManager.removeReservationsByMember(it->get());
+
             members.erase(it);
-            std::cout << "Member \"" << id << "\" removed successfully.\n";
+            std::cout << "Member \"" << id << "\" and their reservations removed successfully.\n";
             return true;
         }
     }
