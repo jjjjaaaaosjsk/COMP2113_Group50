@@ -200,6 +200,13 @@ void Library::displayAvailableBooks() const {
 // ==================== Member Management ====================
 
 bool Library::addMember(const std::string& id, const std::string& name) {
+    if (id.find_first_not_of(" \t\r\n") == std::string::npos ||
+        name.find_first_not_of(" \t\r\n") == std::string::npos ||
+        id.find('|') != std::string::npos ||
+        name.find('|') != std::string::npos) {
+        std::cout << "Error: Member ID and name cannot be empty or contain '|'.\n";
+        return false;
+    }
     if (findMemberById(id) != nullptr) {
         std::cout << "Error: Member with ID \"" << id << "\" already exists.\n";
         return false;
@@ -242,6 +249,11 @@ bool Library::removeMember(const std::string& id) {
 }
 
 bool Library::updateMemberName(const std::string& id, const std::string& newName) {
+    if (newName.find_first_not_of(" \t\r\n") == std::string::npos ||
+        newName.find('|') != std::string::npos) {
+        std::cout << "Error: Member name cannot be empty or contain '|'.\n";
+        return false;
+    }
     Member* member = findMemberById(id);
     if (!member) {
         std::cout << "Error: Member ID \"" << id << "\" not found.\n";
