@@ -13,8 +13,7 @@ int getValidInt(const std::string& prompt) {
     while (true) {
         std::cout << prompt;
         if (!std::getline(std::cin, line)) {
-            std::cin.clear();
-            continue;
+            return 0;
         }
         std::istringstream iss(line);
         char extra;
@@ -30,13 +29,17 @@ std::string getNonEmptyLine(const std::string& prompt) {
     while (true) {
         std::cout << prompt;
         if (!std::getline(std::cin, line)) {
-            std::cin.clear();
-            continue;
+            return "0";
         }
         std::size_t first = line.find_first_not_of(" \t\r\n");
         if (first != std::string::npos) {
             std::size_t last = line.find_last_not_of(" \t\r\n");
-            return line.substr(first, last - first + 1);
+            std::string trimmed = line.substr(first, last - first + 1);
+            if (trimmed.find('|') != std::string::npos) {
+                std::cout << "Invalid input. Character '|' is not allowed.\n";
+                continue;
+            }
+            return trimmed;
         }
         std::cout << "Input cannot be empty. Please try again.\n";
     }
@@ -46,7 +49,7 @@ std::string getValidMemberID(const std::string& prompt) {
     while (true) {
         std::string id = getNonEmptyLine(prompt);
         if (id == "0") {
-            return ""; // 代表用家選擇取消
+            return ""; 
         }
         bool valid = (id.length() >= 2 && id[0] == 'M');
         for (std::size_t i = 1; i < id.length() && valid; ++i) {
