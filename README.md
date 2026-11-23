@@ -6,7 +6,7 @@
 | :--- | :--- | :--- | :--- |
 | **Person 1** | Arman | `3036567212` | Book Management (`Book.h/cpp`, `BookManager.h/cpp`), Video Demo |
 | **Person 2** | Leo Fu | `[Student ID]` | Member Management (`Member.h/cpp`), Testing (`TESTING_REPORT.md`) |
-| **Person 3** | Jason | `[Student ID]` | Borrowing & Returning System (`BorrowReturn.h/cpp`), Date/Time handling (`<ctime>`) |
+| **Person 3** | Jason Chow | `3036586232` | Borrowing & Returning System (`BorrowReturn.h/cpp`), Date/Time handling (`<ctime>`) |
 | **Person 4** | Jayden | `3036739035` | File I/O (`FileManager.h/cpp`), Smart Pointers (`std::unique_ptr`), Self-Learning Material (`LEARNING_MATERIALS.md`) |
 | **Person 5** | Yanny | `3036739011` | Main Menu (`main.cpp`), System Integration (`Library.h/cpp`), Build Script (`Makefile`), `README.md` |
 
