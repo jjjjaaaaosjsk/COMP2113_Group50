@@ -150,16 +150,28 @@ bool ReservationManager::collect(Member* member, Book* book) {
     for (Reservation& reservation : reservations) {
         if (reservation.getMember() == member &&
             reservation.getBook() == book) {
-            if (reservation.collect()) {
-                BorrowReturn_record record(member, book);
-                if (!record.borrow()) {
-                    reservation.markReady();
-                    return false;
-                }
-
-                borrowRecords.push_back(record);
-                return true;
+            if (reservation.getStatus() != ReservationStatus::READY_FOR_PICKUP) {
+                continue;
             }
+
+            // A reserved book is held as unavailable until its owner collects it.
+            // Make it borrowable only for the transaction; borrow() marks it
+            // unavailable again after a successful borrow.
+            book->set_available(true);
+            BorrowReturn_record record(member, book);
+            if (!record.borrow()) {
+                book->set_available(false);
+                return false;
+            }
+
+            if (!reservation.collect()) {
+                book->set_available(true);
+                member->returnBook(std::to_string(book->get_id()));
+                return false;
+            }
+
+            borrowRecords.push_back(record);
+            return true;
         }
     }
 
@@ -198,4 +210,27 @@ const std::vector<Reservation>& ReservationManager::getReservations() const {
 
 const std::vector<BorrowReturn_record>& ReservationManager::getBorrowRecords() const {
     return borrowRecords;
+}
+
+void ReservationManager::removeReservationsByMember(Member* member) {
+    if (member == nullptr) {
+        return;
+    }
+
+    std::vector<Book*> booksToRelease;
+
+    for (std::vector<Reservation>::iterator it = reservations.begin(); it != reservations.end(); ) {
+        if (it->getMember() == member) {
+            if (it->getStatus() == ReservationStatus::READY_FOR_PICKUP && it->getBook() != nullptr) {
+                booksToRelease.push_back(it->getBook());
+            }
+            it = reservations.erase(it);
+        } else {
+            ++it;
+        }
+    }
+
+    for (std::size_t i = 0; i < booksToRelease.size(); ++i) {
+        bookReturned(booksToRelease[i]);
+    }
 }

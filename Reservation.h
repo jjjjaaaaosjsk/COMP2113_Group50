@@ -2,6 +2,7 @@
 #define RESERVATION_H
 
 #include "Book.h"
+#include "BorrowReturn.h"
 #include "Member.h"
 #include <ctime>
 #include <vector>
@@ -42,11 +43,13 @@ public:
 class ReservationManager {
 private:
     std::vector<Reservation> reservations;
+    std::vector<BorrowReturn_record> borrowRecords;
 
 public:
     void addLoadedReservation(const Reservation& reservation);
     bool reserve(Member* member, Book* book);
     bool cancel(Member* member, Book* book);
+    void removeReservationsByMember(Member* member);
 
     void bookReturned(Book* book);
     bool collect(Member* member, Book* book);
@@ -54,6 +57,7 @@ public:
 
     bool hasReservation(Member* member, Book* book) const;
     const std::vector<Reservation>& getReservations() const;
+    const std::vector<BorrowReturn_record>& getBorrowRecords() const;
 };
 
 #endif
