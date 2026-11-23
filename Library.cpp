@@ -103,6 +103,14 @@ bool Library::removeBook(int id) {
                 std::cout << "Error: Cannot remove book ID " << id << " because it is currently borrowed.\n";
                 return false;
             }
+            const std::vector<Reservation>& resList = reservationManager.getReservations();
+            for (std::size_t i = 0; i < resList.size(); ++i) {
+                if (resList[i].getBook() == it->get()) {
+                    std::cout << "Error: Cannot remove book ID " << id
+                              << " because it is referenced by a reservation record.\n";
+                    return false;
+                }
+            }
             books.erase(it);
             std::cout << "Book ID " << id << " removed successfully.\n";
             return true;
@@ -190,6 +198,14 @@ bool Library::removeMember(const std::string& id) {
                 std::cout << "Error: Cannot remove member \"" << id
                           << "\" because they still have borrowed books.\n";
                 return false;
+            }
+            const std::vector<Reservation>& resList = reservationManager.getReservations();
+            for (std::size_t i = 0; i < resList.size(); ++i) {
+                if (resList[i].getMember() == it->get()) {
+                    std::cout << "Error: Cannot remove member \"" << id
+                              << "\" because they are referenced by a reservation record.\n";
+                    return false;
+                }
             }
             members.erase(it);
             std::cout << "Member \"" << id << "\" removed successfully.\n";
