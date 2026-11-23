@@ -456,12 +456,18 @@ bool Library::collectReservation(const std::string& memberId, int bookId) {
         return false;
     }
     if (reservationManager.collect(member, book)) {
+        book->set_available(true);
+        BorrowReturn_record record(member, book);
+        record.borrow();
+        borrowRecords.push_back(record);
+
         std::string bookIdStr = std::to_string(bookId);
         if (!memberHasBook(member, bookIdStr)) {
             member->borrowBook(bookIdStr);
         }
         book->set_available(false);
-        std::cout << "Reserved book collected successfully.\n";
+        std::cout << "Reserved book collected successfully. Due date: "
+                  << formatTime(record.getDueDate()) << "\n";
         return true;
     }
     std::cout << "Error: Reservation is not ready for pickup or does not exist.\n";
