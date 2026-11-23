@@ -1,9 +1,9 @@
 #include "Library.h"
-
 #include <iostream>
 #include <limits>
 #include <sstream>
 #include <string>
+#include <cctype>
 
 // ==================== Input Validation Helpers ====================
 
@@ -42,6 +42,21 @@ std::string getNonEmptyLine(const std::string& prompt) {
     }
 }
 
+std::string getValidMemberID(const std::string& prompt) {
+    while (true) {
+        std::string id = getNonEmptyLine(prompt);
+        bool valid = (id.length() >= 2 && id[0] == 'M');
+        for (std::size_t i = 1; i < id.length() && valid; ++i) {
+            if (!std::isdigit(static_cast<unsigned char>(id[i]))) {
+                valid = false;
+            }
+        }
+        if (valid) {
+            return id;
+        }
+        std::cout << "Invalid Member ID format. Please use 'M' followed by numbers (e.g., M001).\n";
+    }
+}
 // ==================== Submenus ====================
 
 void bookMenu(Library& library) {
@@ -104,7 +119,7 @@ void memberMenu(Library& library) {
 
         switch (choice) {
             case 1: {
-                std::string id = getNonEmptyLine("Enter Member ID (e.g., M001): ");
+                std::string id = getValidMemberID("Enter Member ID (e.g., M001): ");
                 std::string name = getNonEmptyLine("Enter Member Name: ");
                 library.addMember(id, name);
                 break;
