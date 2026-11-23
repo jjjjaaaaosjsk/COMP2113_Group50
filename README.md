@@ -4,7 +4,7 @@
 
 | Role | Name | Student ID | Primary Responsibilities |
 | :--- | :--- | :--- | :--- |
-| **Person 1** | Arman | `[Student ID]` | Book Management (`Book.h/cpp`, `BookManager.h/cpp`), Video Demo |
+| **Person 1** | Arman | `3036567212` | Book Management (`Book.h/cpp`, `BookManager.h/cpp`), Video Demo |
 | **Person 2** | Leo Fu | `[Student ID]` | Member Management (`Member.h/cpp`), Testing (`TESTING_REPORT.md`) |
 | **Person 3** | Jason | `[Student ID]` | Borrowing & Returning System (`BorrowReturn.h/cpp`), Date/Time handling (`<ctime>`) |
 | **Person 4** | Jayden | `[Student ID]` | File I/O (`FileManager.h/cpp`), Smart Pointers (`std::unique_ptr`), Self-Learning Material (`LEARNING_MATERIALS.md`) |
