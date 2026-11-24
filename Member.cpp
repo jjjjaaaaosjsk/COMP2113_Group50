@@ -28,24 +28,35 @@ void Member::setName(string name)
     this->name = name;
 }
 
-void Member::borrowBook(string bookID)
+bool Member::borrowBook(string bookID)
 {
+    int n = borrowedBooks.size();
+    for (int i = 0; i < n; i++)
+    {
+        if (borrowedBooks[i] == bookID)
+            return false;
+    }
     borrowedBooks.push_back(bookID);
+    return true;
 }
 
-void Member::returnBook(string bookID)
+bool Member::returnBook(string bookID)
 {
-    for (std::size_t i = 0; i < borrowedBooks.size(); i++)
+    int n = borrowedBooks.size();
+    for (int i = 0; i < n; i++)
     {
         if (borrowedBooks[i] == bookID)
         {
-            borrowedBooks.erase(borrowedBooks.begin() + i);
-            break;
+            for (int j = i; j < n - 1; j++)
+                borrowedBooks[j] = borrowedBooks[j + 1];
+            borrowedBooks.pop_back();
+            return true;
         }
     }
+    return false;
 }
 
 bool Member::hasBorrowedBooks() const
 {
-    return !borrowedBooks.empty();
+    return borrowedBooks.size() > 0;
 }
