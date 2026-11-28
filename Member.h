@@ -22,8 +22,8 @@ public:
 
     void setName(string name);
 
-    void borrowBook(string bookID);
-    void returnBook(string bookID);
+    bool borrowBook(string bookID);
+    bool returnBook(string bookID);
 
     bool hasBorrowedBooks() const;
 };
