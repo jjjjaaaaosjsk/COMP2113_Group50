@@ -6,8 +6,8 @@
 | :--- | :--- | :--- | :--- |
 | **Person 1** | Arman | `3036567212` | Book Management (`Book.h/cpp`, `BookManager.h/cpp`core logic integrated into `Library.cpp`)), Video Demo |
 | **Person 2** | Leo Fu | `3036588395` | Member Management (`Member.h/cpp`), Testing (`TEST_CASES_Borrow_Reservation.md`) |
-| **Person 3** | Jason Chow | `3036586232` | Borrowing & Returning System (`BorrowReturn.h/cpp`), (`Reservation.cpp/h`)Date/Time handling (`<ctime>`) |
-| **Person 4** | Jayden | `3036739035` | File I/O (`FileManager.h/cpp`), Smart Pointers (`std::unique_ptr`), Self-Learning Material (`LEARNING_MATERIALS.md`),(`Gp_50_AI_Usage_Declaration & Log.pdf`), (`Books/Members/Reservation.txt`) |
+| **Person 3** | Jason Chow | `3036586232` | Borrowing & Returning System (`BorrowReturn.h/cpp`), (`Reservation.cpp/h`) Date/Time handling (`<ctime>`) |
+| **Person 4** | Jayden | `3036739035` | File I/O (`FileManager.h/cpp`), Smart Pointers (`std::unique_ptr`), Self-Learning Material (`LEARNING_MATERIALS.md`), AI usage log(`Gp_50_AI_Usage_Declaration & Log.pdf`), txt file (`Books/Members/Reservation.txt`) |
 | **Person 5** | Yanny | `3036739011` | Main Menu (`main.cpp`), System Integration (`Library.h/cpp`), Build Script (`Makefile`), `README.md` |
 
 ---
