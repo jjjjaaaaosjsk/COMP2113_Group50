@@ -26,9 +26,9 @@ public:
                           const std::vector<std::unique_ptr<Book>>& books,
                           const std::vector<std::unique_ptr<Member>>& members) const;
 
-    void saveBooks(const std::vector<std::unique_ptr<Book>>& books) const;
-    void saveMembers(const std::vector<std::unique_ptr<Member>>& members) const;
-    void saveReservations(const ReservationManager& reservationManager) const;
+    bool saveBooks(const std::vector<std::unique_ptr<Book>>& books) const;
+    bool saveMembers(const std::vector<std::unique_ptr<Member>>& members) const;
+    bool saveReservations(const ReservationManager& reservationManager) const;
 };
 
 #endif
