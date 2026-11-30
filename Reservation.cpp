@@ -178,9 +178,40 @@ bool ReservationManager::collect(Member* member, Book* book) {
     return false;
 }
 
+// Purpose: Expire overdue READY_FOR_PICKUP holds, promote the next WAITING
+//          member for each affected book, or mark the book available if none.
+// Inputs: None.
+// Output: Updates reservation statuses and book availability flags.
 void ReservationManager::expireReservations() {
+    std::vector<Book*> booksToRelease;
+
     for (Reservation& reservation : reservations) {
+        bool wasReady = (reservation.getStatus() == ReservationStatus::READY_FOR_PICKUP);
         reservation.expireIfNeeded();
+        if (wasReady &&
+            reservation.getStatus() == ReservationStatus::EXPIRED &&
+            reservation.getBook() != nullptr) {
+            booksToRelease.push_back(reservation.getBook());
+        }
+    }
+
+    for (std::size_t i = 0; i < booksToRelease.size(); ++i) {
+        Book* book = booksToRelease[i];
+        bool promoted = false;
+
+        for (Reservation& waitingReservation : reservations) {
+            if (waitingReservation.getBook() == book &&
+                waitingReservation.getStatus() == ReservationStatus::WAITING) {
+                waitingReservation.markReady();
+                book->set_available(false);
+                promoted = true;
+                break;
+            }
+        }
+
+        if (!promoted) {
+            book->set_available(true);
+        }
     }
 }
 
