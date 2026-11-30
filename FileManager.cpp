@@ -177,12 +177,12 @@ vector<unique_ptr<Book>> FileManager::loadBooks() const {
 
 /////////////
 // saveBooks()
-void FileManager::saveBooks(const vector<unique_ptr<Book>>& books) const {
+bool FileManager::saveBooks(const vector<unique_ptr<Book>>& books) const {
     ofstream bookdataout(bookFile);
 
     if (bookdataout.fail()) {
         cerr << "Error in " << bookFile << " opening for writing!" << endl;
-        return;
+        return false;
     }
 
     for (const auto& book : books) {
@@ -193,6 +193,7 @@ void FileManager::saveBooks(const vector<unique_ptr<Book>>& books) const {
                     << escapeField(book->get_author()) << "|"
                     << (book->is_available() ? "1" : "0") << "|\n";
     }
+    return bookdataout.good();
 }
 
 ///////////////
@@ -250,12 +251,12 @@ vector<unique_ptr<Member>> FileManager::loadMembers() const {
 
 ///////////////
 // saveMembers()
-void FileManager::saveMembers(const vector<unique_ptr<Member>>& members) const {
+bool FileManager::saveMembers(const vector<unique_ptr<Member>>& members) const {
     ofstream memberdataout(memberFile);
 
     if (memberdataout.fail()) {
         cerr << "Error in " << memberFile << " opening for writing!" << endl;
-        return;
+        return false;
     }
 
     for (const auto& member : members) {
@@ -273,6 +274,7 @@ void FileManager::saveMembers(const vector<unique_ptr<Member>>& members) const {
         }
         memberdataout << "|\n";
     }
+    return memberdataout.good();
 }
 
 /////////////////////
@@ -341,12 +343,12 @@ void FileManager::loadReservations(ReservationManager& reservationManager,
 
 /////////////////////
 // saveReservations()
-void FileManager::saveReservations(const ReservationManager& reservationManager) const {
+bool FileManager::saveReservations(const ReservationManager& reservationManager) const {
     ofstream resdataout(reservationFile);
 
     if (resdataout.fail()) {
         cerr << "Error in " << reservationFile << " opening for writing!" << endl;
-        return;
+        return false;
     }
 
     for (const Reservation& res : reservationManager.getReservations()) {
@@ -358,4 +360,5 @@ void FileManager::saveReservations(const ReservationManager& reservationManager)
                    << res.getPickupDeadline() << "|"
                    << static_cast<int>(res.getStatus()) << "|\n";
     }
+    return resdataout.good();
 }
