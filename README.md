@@ -68,4 +68,4 @@ g++ -std=c++11 -Wall *.cpp -o library_system
 ```
 ## 6. Demonstration Video
 
-- **Video Demo Link:** `[Insert YouTube / Google Drive Video Link Here]`
+- **Video Demo Link:** `https://youtu.be/XdRshbSE1d0`
