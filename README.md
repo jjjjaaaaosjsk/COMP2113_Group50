@@ -60,12 +60,12 @@ Ensure `g++` (supporting C++11/C++17) and `make` are installed on the environmen
 make clean
 make
 ./library_system
-
+```
 ### Option 2: Direct g++ Compilation
 ```bash
 g++ -std=c++11 -Wall *.cpp -o library_system
 ./library_system
-
+```
 ## 6. Demonstration Video
 
 - **Video Demo Link:** `[Insert YouTube / Google Drive Video Link Here]`
