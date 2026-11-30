@@ -225,10 +225,19 @@ bool Library::removeMember(const std::string& id) {
                 return false;
             }
             for (std::size_t i = 0; i < borrowRecords.size(); ++i) {
-                if (borrowRecords[i].getMember() == it->get()) {
+                if (borrowRecords[i].getMember() == it->get()) &&
+                    borrowRecords[i].getReturnDate() == 0) {
                     std::cout << "Error: Cannot remove member \"" << id
                               << "\" because they are referenced by a borrowing record.\n";
                     return false;
+                }
+            }
+            for (std::vector<BorrowReturn_record>::iterator brIt = borrowRecords.begin();
+                 brIt != borrowRecords.end(); ) {
+                if (brIt->getMember() == it->get()) {
+                    brIt = borrowRecords.erase(brIt);
+                } else {
+                    ++brIt;
                 }
             }
             reservationManager.removeReservationsByMember(it->get());
@@ -450,11 +459,11 @@ bool Library::collectReservation(const std::string& memberId, int bookId) {
         return false;
     }
     if (reservationManager.collect(member, book)) {
-        book->set_available(true);
-        BorrowReturn_record record(member, book);
-        record.borrow();
-        borrowRecords.push_back(record);
-
+        const std::vector<BorrowReturn_record>& resRecords = reservationManager.getBorrowRecords();
+        if (!resRecords.empty()) {
+            const BorrowReturn_record& record = resRecords.back();
+            borrowRecords.push_back(record);
+            
         std::string bookIdStr = std::to_string(bookId);
         if (!memberHasBook(member, bookIdStr)) {
             member->borrowBook(bookIdStr);
