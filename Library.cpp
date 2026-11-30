@@ -67,6 +67,9 @@ std::string Library::formatTime(time_t t) const {
 
 // ==================== Persistence ====================
 
+// Purpose: Load books, members, and reservations from disk and expire overdue holds.
+// Inputs: None.
+// Output: Populates internal containers and prints a summary.
 void Library::loadAllData() {
     books = fileManager.loadBooks();
     members = fileManager.loadMembers();
@@ -77,13 +80,20 @@ void Library::loadAllData() {
               << reservationManager.getReservations().size() << " reservation(s).\n";
 }
 
+// Purpose: Save all books, members, and reservations to disk.
+// Inputs: None.
+// Output: Prints success only if all three file writes succeed.
 void Library::saveAllData() const {
-    fileManager.saveBooks(books);
-    fileManager.saveMembers(members);
-    fileManager.saveReservations(reservationManager);
-    std::cout << "All library data saved successfully.\n";
-}
+    bool okBooks = fileManager.saveBooks(books);
+    bool okMembers = fileManager.saveMembers(members);
+    bool okReservations = fileManager.saveReservations(reservationManager);
 
+    if (okBooks && okMembers && okReservations) {
+        std::cout << "All library data saved successfully.\n";
+    } else {
+        std::cout << "Error: Failed to save one or more library data files.\n";
+    }
+}
 // ==================== Book Management ====================
 
 bool Library::addBook(int id, const std::string& title, const std::string& author) {
@@ -225,7 +235,7 @@ bool Library::removeMember(const std::string& id) {
                 return false;
             }
             for (std::size_t i = 0; i < borrowRecords.size(); ++i) {
-                if (borrowRecords[i].getMember() == it->get()) &&
+                if (borrowRecords[i].getMember() == it->get() &&
                     borrowRecords[i].getReturnDate() == 0) {
                     std::cout << "Error: Cannot remove member \"" << id
                               << "\" because they are referenced by a borrowing record.\n";
@@ -349,6 +359,9 @@ bool Library::borrowBook(const std::string& memberId, int bookId) {
     return true;
 }
 
+// Purpose: Process a book return, update session history, and notify the reservation queue.
+// Inputs: memberId (returning member), bookId (book being returned).
+// Output: Returns true if returned successfully; false otherwise.
 bool Library::returnBook(const std::string& memberId, int bookId) {
     Member* member = findMemberById(memberId);
     if (!member) {
@@ -451,6 +464,9 @@ bool Library::cancelReservation(const std::string& memberId, int bookId) {
     return false;
 }
 
+// Purpose: Complete pickup of a ready reservation and store the loan record in Library.
+// Inputs: memberId (member collecting the book), bookId (reserved book ID).
+// Output: Returns true if collected and recorded; false otherwise.
 bool Library::collectReservation(const std::string& memberId, int bookId) {
     Member* member = findMemberById(memberId);
     Book* book = findBookById(bookId);
@@ -464,19 +480,23 @@ bool Library::collectReservation(const std::string& memberId, int bookId) {
             const BorrowReturn_record& record = resRecords.back();
             borrowRecords.push_back(record);
             
-        std::string bookIdStr = std::to_string(bookId);
-        if (!memberHasBook(member, bookIdStr)) {
-            member->borrowBook(bookIdStr);
+            std::string bookIdStr = std::to_string(bookId);
+            if (!memberHasBook(member, bookIdStr)) {
+                member->borrowBook(bookIdStr);
+            }
+            book->set_available(false);
+            std::cout << "Reserved book collected successfully. Due date: "
+                      << formatTime(record.getDueDate()) << "\n";
+            return true;
         }
-        book->set_available(false);
-        std::cout << "Reserved book collected successfully. Due date: "
-                  << formatTime(record.getDueDate()) << "\n";
-        return true;
     }
     std::cout << "Error: Reservation is not ready for pickup or does not exist.\n";
     return false;
 }
 
+// Purpose: Expire overdue pickup holds and release or reassign affected books.
+// Inputs: None.
+// Output: Updates reservation statuses and prints confirmation.
 void Library::expireReservations() {
     reservationManager.expireReservations();
     std::cout << "Checked and updated expired reservations.\n";
