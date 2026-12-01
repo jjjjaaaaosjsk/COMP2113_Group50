@@ -383,6 +383,21 @@ T("RS17", C, "Run 'Check & Expire Overdue Reservations'", [menu(4, "4")],
   "Confirmation message", ["Checked and updated expired reservations."])
 T("RS18", C, "Display reservations when there are none", [menu(4, "5")],
   "No reservations found.", ["No reservations found."], files={"Reservations.txt": ""})
+T("RS19", C, "An overdue pickup hold promotes the next waiting member", [menu(4, "5")],
+  "On startup, M005 becomes EXPIRED, M013 becomes READY_FOR_PICKUP, and book 1004 stays unavailable",
+  ["Member: M005 | Book ID: 1004 | Status: EXPIRED",
+   "Member: M013 | Book ID: 1004 | Status: READY_FOR_PICKUP"],
+  files={"Books.txt": "1004|Reservation Expiry Test Book|Test Author|0|\n",
+         "Members.txt": "M005|Ethan Ng|\nM013|Marcus Tam|\n",
+         "Reservations.txt": f"M005|1004|{NOW-4*DAY}|{NOW-10}|1|\nM013|1004|{NOW-DAY}|0|0|\n"},
+  fc={"Books.txt": ["1004|Reservation Expiry Test Book|Test Author|0|\n"]})
+T("RS20", C, "An overdue pickup hold releases the book when no one is waiting", [menu(4, "5")],
+  "On startup, M005 becomes EXPIRED and book 1004 becomes available",
+  ["Member: M005 | Book ID: 1004 | Status: EXPIRED"],
+  files={"Books.txt": "1004|Reservation Expiry Test Book|Test Author|0|\n",
+         "Members.txt": "M005|Ethan Ng|\n",
+         "Reservations.txt": f"M005|1004|{NOW-4*DAY}|{NOW-10}|1|\n"},
+  fc={"Books.txt": ["1004|Reservation Expiry Test Book|Test Author|1|\n"]})
 
 # ------------------------------------------------------------ Input validation
 C = "Menu input validation"
@@ -529,3 +544,4 @@ if __name__ == "__main__":
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results.json")
     with open(out, "w") as fh:
         json.dump(res, fh, indent=1)
+    sys.exit(0 if npass == len(res) else 1)
