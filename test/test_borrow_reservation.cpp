@@ -129,6 +129,22 @@ int main() {
       rm.bookReturned(&b);
       CHECK("TC-V33", "bookReturned with no reservations makes the book available", b.is_available()); }
 
+    { ReservationManager rm; Member a("M1", "Alice"), b("M2", "Bob"); Book bk(1, "T", "A"); bk.set_available(false);
+      time_t now = time(nullptr);
+      rm.addLoadedReservation(Reservation(&a, &bk, now - 5 * DAY, now - 10, ReservationStatus::READY_FOR_PICKUP));
+      rm.addLoadedReservation(Reservation(&b, &bk, now - 4 * DAY, 0, ReservationStatus::WAITING));
+      rm.expireReservations();
+      CHECK("TC-V34", "Expired hold is passed to the next waiting member (first EXPIRED, second READY, book held)",
+            rm.getReservations()[0].getStatus() == ReservationStatus::EXPIRED &&
+            rm.getReservations()[1].getStatus() == ReservationStatus::READY_FOR_PICKUP && !bk.is_available()); }
+
+    { ReservationManager rm; Member a("M1", "Alice"); Book bk(1, "T", "A"); bk.set_available(false);
+      time_t now = time(nullptr);
+      rm.addLoadedReservation(Reservation(&a, &bk, now - 5 * DAY, now - 10, ReservationStatus::READY_FOR_PICKUP));
+      rm.expireReservations();
+      CHECK("TC-V35", "Expired hold with nobody waiting releases the book (EXPIRED, book available)",
+            rm.getReservations()[0].getStatus() == ReservationStatus::EXPIRED && bk.is_available()); }
+
     cout << "\nPassed: " << passed << "  Failed: " << failed << endl;
     return failed == 0 ? 0 : 1;
 }
