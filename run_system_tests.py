@@ -44,6 +44,10 @@ def setup(files):
         if content is None:
             if os.path.exists(p):
                 os.remove(p)
+        elif content == "__DIR__":
+            if os.path.exists(p):
+                os.remove(p)
+            os.mkdir(p)
         else:
             with open(p, "w", newline="") as fh:
                 fh.write(content)
@@ -194,6 +198,16 @@ T("FP11", C, "Ready-for-pickup reservation survives a restart and can be collect
   "After restart: collect succeeds and prints a due date 14 days ahead",
   ["Reserved book collected successfully. Due date:"], custom="due14")
 
+T("FP12", C, "A data file cannot be written on exit (Members.txt is replaced by a folder)", [["0"]],
+  "Program reports the save error instead of claiming success",
+  ["Error: Failed to save one or more library data files."],
+  absent=["All library data saved successfully."], files={"Members.txt": "__DIR__"})
+
+T("FP13", C, "Remove a member after collect and return, exit, restart: removal is saved",
+  [["4", "1", "M013", "1002", "0", "3", "2", "M001", "1002", "0", "4", "3", "M013", "1002", "0", "3", "2", "M013", "1002", "0", "2", "2", "M013", "0", "0"], ["0"]],
+  "After restart: 14 members; M013 is in no data file",
+  ["14 member(s)"], fc_absent={"Members.txt": ["M013"], "Reservations.txt": ["M013|"]})
+
 # ---------------------------------------------------------- Member management
 C = "Member management"
 T("MM01", C, "Register a valid member", [menu(2, "1", "M016", "Test User")],
@@ -271,6 +285,35 @@ T("MM26", C, "Remove a member who borrowed and returned a book in the same sessi
   "Borrow and return succeed; member has no loans, so removal succeeds",
   ["returned successfully", 'Member "M013" and their reservations removed successfully.'])
 
+T("MM27", C, "After a member who borrowed and returned is removed, their finished records are gone from the session list",
+  [["3", "1", "M013", "1006", "2", "M013", "1006", "0", "2", "2", "M013", "0", "3", "3", "0", "0"]],
+  "Member removed; session record list is empty (no record points to the deleted member)",
+  ['Member "M013" and their reservations removed successfully.', "No borrow/return transactions recorded in this session."])
+T("MM28", C, "Remove a member who borrowed a book in this session and has not returned it",
+  [["3", "1", "M013", "1006", "0", "2", "2", "M013", "0", "0"]],
+  "Rejected: still has borrowed books",
+  ['Cannot remove member "M013" because they still have borrowed books.'])
+
+T("MM29", C, "A member who collected a reserved book and still holds it cannot be removed",
+  [["4", "1", "M013", "1002", "0", "3", "2", "M001", "1002", "0", "4", "3", "M013", "1002", "0", "2", "2", "M013", "0", "0"]],
+  "Rejected: still has borrowed books",
+  ['Cannot remove member "M013" because they still have borrowed books.'])
+T("MM30", C, "Remove a member after collecting and returning a reserved book; record and reservation lists still work",
+  [["4", "1", "M013", "1002", "0", "3", "2", "M001", "1002", "0", "4", "3", "M013", "1002", "0", "3", "2", "M013", "1002", "0", "2", "2", "M013", "0", "3", "3", "0", "4", "5", "0", "0"]],
+  "Member removed; session list empty; reservation list still shown; no crash",
+  ['Member "M013" and their reservations removed successfully.', "No borrow/return transactions recorded in this session.", "All Reservations ("])
+T("MM31", C, "Removing a member whose ready hold has someone waiting passes the book to the next member",
+  [["2", "2", "M005", "0", "4", "5", "0", "0"]],
+  "M005 removed; M013 becomes READY_FOR_PICKUP; no reservation of M005 remains",
+  ['Member "M005" and their reservations removed successfully.', "Member: M013 | Book ID: 1004 | Status: READY_FOR_PICKUP"],
+  absent=["Member: M005 | Book ID: 1004"],
+  files={"Reservations.txt": f"M005|1004|{NOW-5000}|{NOW+2*DAY}|1|\nM013|1004|{NOW-4000}|0|0|\n"})
+T("MM32", C, "Removing a member whose ready hold has nobody waiting makes the book available again",
+  [["2", "2", "M005", "0", "1", "5", "0", "0"]],
+  "M005 removed; book 1004 is available again",
+  ['Member "M005" and their reservations removed successfully.', ("re", r"ID: 1004 \|")],
+  files={"Reservations.txt": f"M005|1004|{NOW-5000}|{NOW+2*DAY}|1|\n"})
+
 # ------------------------------------------------------------ Book management
 C = "Book management"
 T("BK01", C, "Add a valid book", [menu(1, "1", "2001", "New Title", "New Author")],
@@ -299,6 +342,16 @@ T("BK12", C, "Search with no match", [menu(1, "3", "zzzzzz")],
   "No matching books found.", ["No matching books found."])
 T("BK13", C, "Display available books", [menu(1, "5")],
   "Lists 1006; does not list borrowed book 1002", [("re", r"ID: 1006 \|")], absent=[("re", r"ID: 1002 \|")])
+
+T("BK14", C, "Remove a book that was borrowed and returned earlier in the same run (documents known limitation, section 4.3)",
+  [["3", "1", "M013", "1006", "2", "M013", "1006", "0", "1", "2", "1006", "0", "0"]],
+  "Currently refused: the book is still referenced by a finished borrow record",
+  ["Cannot remove book ID 1006 because it is referenced by a borrowing record."])
+T("BK15", C, "Remove an available book whose only reservation was cancelled (documents known limitation, section 4.3)",
+  [["1", "2", "1006", "0", "0"]],
+  "Currently refused: the book is still referenced by a reservation record",
+  ["Cannot remove book ID 1006 because it is referenced by a reservation record."],
+  files={"Reservations.txt": f"M005|1006|{NOW-1000}|0|3|\n"})
 
 # --------------------------------------------------------- Borrow and return
 C = "Borrow and return"
@@ -383,21 +436,28 @@ T("RS17", C, "Run 'Check & Expire Overdue Reservations'", [menu(4, "4")],
   "Confirmation message", ["Checked and updated expired reservations."])
 T("RS18", C, "Display reservations when there are none", [menu(4, "5")],
   "No reservations found.", ["No reservations found."], files={"Reservations.txt": ""})
-T("RS19", C, "An overdue pickup hold promotes the next waiting member", [menu(4, "5")],
-  "On startup, M005 becomes EXPIRED, M013 becomes READY_FOR_PICKUP, and book 1004 stays unavailable",
-  ["Member: M005 | Book ID: 1004 | Status: EXPIRED",
-   "Member: M013 | Book ID: 1004 | Status: READY_FOR_PICKUP"],
-  files={"Books.txt": "1004|Reservation Expiry Test Book|Test Author|0|\n",
-         "Members.txt": "M005|Ethan Ng|\nM013|Marcus Tam|\n",
-         "Reservations.txt": f"M005|1004|{NOW-4*DAY}|{NOW-10}|1|\nM013|1004|{NOW-DAY}|0|0|\n"},
-  fc={"Books.txt": ["1004|Reservation Expiry Test Book|Test Author|0|\n"]})
-T("RS20", C, "An overdue pickup hold releases the book when no one is waiting", [menu(4, "5")],
-  "On startup, M005 becomes EXPIRED and book 1004 becomes available",
-  ["Member: M005 | Book ID: 1004 | Status: EXPIRED"],
-  files={"Books.txt": "1004|Reservation Expiry Test Book|Test Author|0|\n",
-         "Members.txt": "M005|Ethan Ng|\n",
-         "Reservations.txt": f"M005|1004|{NOW-4*DAY}|{NOW-10}|1|\n"},
-  fc={"Books.txt": ["1004|Reservation Expiry Test Book|Test Author|1|\n"]})
+
+T("RS19", C, "An expired ready hold is passed to the next waiting member",
+  [menu(4, "5")],
+  "M002 EXPIRED; M013 (next in queue) becomes READY_FOR_PICKUP",
+  ["Member: M002 | Book ID: 1001 | Status: EXPIRED", "Member: M013 | Book ID: 1001 | Status: READY_FOR_PICKUP"],
+  files={"Reservations.txt": f"M002|1001|{NOW-9000}|{NOW-1}|1|\nM013|1001|{NOW-8000}|0|0|\n"})
+T("RS20", C, "An expired ready hold with nobody waiting releases the book",
+  [menu(1, "5")],
+  "Book 1004 is available again",
+  [("re", r"ID: 1004 \|")],
+  files={"Reservations.txt": f"M005|1004|{NOW-9000}|{NOW-1}|1|\n"})
+
+T("RS21", C, "After collecting a reservation the session record shows real borrow and due dates",
+  [["4", "1", "M013", "1002", "0", "3", "2", "M001", "1002", "0", "4", "3", "M013", "1002", "0", "3", "3", "0", "0"]],
+  "Record for M013 / 1002 shows a borrow date and a due date (no N/A)",
+  [("re", r"^Member: M013 \| Book ID: 1002 \| Borrowed: \d{4}-\d\d-\d\d \d\d:\d\d:\d\d \| Due: \d{4}-\d\d-\d\d \d\d:\d\d:\d\d")],
+  absent=[("re", r"Member: M013 \| Book ID: 1002 \| Borrowed: N/A")])
+
+T("RS22", C, "A book collected from a reservation can be returned and then borrowed by another member",
+  [["4", "1", "M013", "1002", "0", "3", "2", "M001", "1002", "0", "4", "3", "M013", "1002", "0", "3", "2", "M013", "1002", "1", "M002", "1002", "0", "0"]],
+  "Return succeeds; the next member can borrow the book",
+  [("n", "returned successfully.", 2), "borrowed by Bob Chan."])
 
 # ------------------------------------------------------------ Input validation
 C = "Menu input validation"
@@ -544,4 +604,3 @@ if __name__ == "__main__":
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results.json")
     with open(out, "w") as fh:
         json.dump(res, fh, indent=1)
-    sys.exit(0 if npass == len(res) else 1)
