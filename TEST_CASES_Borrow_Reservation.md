@@ -3,7 +3,7 @@
 Build and run:
 
 ```bash
-g++ -std=c++17 -o test_runner test_borrow_reservation.cpp Book.cpp Member.cpp BorrowReturn.cpp Reservation.cpp
+g++ -std=c++17 -I. -o test_runner test/test_borrow_reservation.cpp Book.cpp Member.cpp BorrowReturn.cpp Reservation.cpp
 ./test_runner
 ```
 
@@ -61,7 +61,9 @@ g++ -std=c++17 -o test_runner test_borrow_reservation.cpp Book.cpp Member.cpp Bo
 | TC-V31 | Removing a member deletes their reservations | PASS |
 | TC-V32 | Removing a member releases the held book | PASS |
 | TC-V33 | bookReturned with no reservations makes the book available | PASS |
+| TC-V34 | Expired hold is passed to the next waiting member (first EXPIRED, second READY, book held) | PASS |
+| TC-V35 | Expired hold with nobody waiting releases the book (EXPIRED, book available) | PASS |
 
-**Total: 52 test cases, 52 passed, 0 failed.**
+**Total: 54 test cases, 54 passed, 0 failed.**
 
-Note: results were obtained against local copies of the source files with Member::borrowBook/returnBook returning void, as declared in Member.h.
+Note: results were obtained against the current repository files, including the current Member.h and Member.cpp (borrowBook/returnBook return bool). TC-V34 and TC-V35 were added after the expiry hand-over fix in ReservationManager::expireReservations.
