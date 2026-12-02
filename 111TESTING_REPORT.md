@@ -405,8 +405,6 @@ An invalid-input test passes only if the program prints a clear message, leaves 
 - **Wrong type of input in menus:** letters, decimals, numbers followed by text, empty lines (IV01, IV04, IV05, IV06, BK05).
 - **Wrong menu choice:** options outside the menu range (IV02, IV03, IV10, IV11).
 - **Wrong format:** member IDs that do not follow the `M` + digits rule (MM03 to MM06).
-|  |  |
-| --- | --- |
 - **Characters that would damage the data files:** the `|` separator in names and titles is rejected and the user is asked again (MM07, MM20, BK07).
 - **Things that do not exist:** unknown member or book IDs when viewing, updating, removing, borrowing, returning, reserving or cancelling (MM15, MM19, MM23, BK10, BR03, BR04, RS04, RS05, RS07).
 - **Actions the rules forbid:** duplicate member or book ID, deleting a member with a loan, deleting a borrowed book, borrowing an unavailable book, reserving an available book, duplicate reservations, collecting a reservation that is not ready (MM02, MM22, MM28, MM29, BK02, BK09, BR02, RS02, RS03, RS10, RS11, RS16).
@@ -417,8 +415,6 @@ An invalid-input test passes only if the program prints a clear message, leaves 
 Persistence was verified in four ways.
 
 1. **Save and reload.** For each kind of data, a test changes it, exits (which saves), starts the program again and checks the result both on screen and in the data file (FP01 to FP07, FP11, FP13). This covers registering, updating and removing members, adding books, borrowing, returning, and creating and collecting reservations.
-|  |  |
-| --- | --- |
 2. **Round trip and special characters.** Starting and exiting a second time with no changes leaves all three files byte-for-byte identical to the first save (FP10). A title containing a backslash, colon, comma, ampersand and apostrophe is identical after save and reload (FP08). An escaped `|` in a data file is read back correctly (FL11).
 3. **Damaged or missing files.** The program is started with missing files, malformed lines, bad numbers, an unknown status code, duplicate IDs, a reservation for a member that does not exist, Windows line endings and blank lines (FL02 to FL10). In each case the good data still loads and the program does not crash. Bad lines are skipped with a warning, and Windows line endings and blank lines are accepted silently.
 4. **Save errors.** When a data file cannot be written, the program must say so instead of claiming success (FP12, added in Round 2).
