@@ -455,8 +455,7 @@ Two more improvements were made in the same update. Both have tests that fail on
 - **Removing books is stricter than removing members.** A book cannot be removed if any borrow record in the current run refers to it, even one that was already returned (BK14), or if any reservation record refers to it, even a cancelled one (BK15). The program refuses with a clear message and nothing breaks; the reason is to avoid leaving records that point to a deleted book. This is the same kind of rule that caused DEF-01 for members. The tests BK14 and BK15 record the current behaviour. If the rule is relaxed later, they will need to be updated.
 - **Stale loan records inside `ReservationManager`.** The reservation manager keeps its own list of collected loans. When a member is removed, those entries still point to the deleted member. The list is only read right after a new collection (the newest entry), so no test or memory check found a problem. This is a point to watch if the code is extended, not a defect found by testing.
 - Loan dates and the borrow and return history exist only while the program runs. Only the borrowed book IDs, book availability and reservations are saved, so due dates are not restored after a restart. The README states this design. The persistence tests therefore check IDs, availability and reservation status, not dates.
-- All results were produced on one Linux machine (Ubuntu 24.04, g++ 13.3). They have not yet been repeated on the CS Academy server.
-
+- All results were produced on one Linux machine (Ubuntu 24.04, g++ 13.3).
 ---
 
 ## 5. How to reproduce the tests
