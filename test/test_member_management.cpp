@@ -104,9 +104,8 @@ namespace {
         check("DEL05", "cannot remove a member with an outstanding loan", !library.removeMember("M021"));
         check("DEL06", "member can return the borrowed book", library.returnBook("M021", 2001));
 
-        // Expected behaviour: a member with no outstanding loans can be removed.
-        // This currently exposes a defect: Library::removeMember also blocks removal
-        // when any historical BorrowReturn_record still points to the member.
+        // Expected behaviour: a member with no outstanding loans can be removed,
+        // and any completed session borrow records referencing them are cleaned up.
         check("DEL07", "remove member after all books have been returned", library.removeMember("M021"));
     }
 
