@@ -1,5 +1,5 @@
 // test_borrow_reservation.cpp - unit tests for borrowing and reservation (Person 3)
-// Build: g++ -std=c++17 -o test_runner test_borrow_reservation.cpp Book.cpp Member.cpp BorrowReturn.cpp Reservation.cpp
+// Build: g++ -std=c++17 -I. -o test_runner test/test_borrow_reservation.cpp Book.cpp Member.cpp BorrowReturn.cpp Reservation.cpp
 #include "Book.h"
 #include "Member.h"
 #include "BorrowReturn.h"
